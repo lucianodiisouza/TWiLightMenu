@@ -14,11 +14,11 @@ bordas pretas grossas, sombras duras e destaques em rosa e amarelo.
 ```
 _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
 ├── theme.ini              # posições e cores do texto
-└── background/
-    ├── top.png            # tela de cima: faixa amarela + moldura da foto
-    ├── bottom.png         # tela de baixo com a marca PRIMODEV
-    ├── bottom_bubble.png  # balão com o nome do jogo
-    └── bottom_moving.png  # modo de arrastar ícones
+├── background/
+│   ├── top.png            # tela de cima: faixa amarela + moldura da foto
+│   ├── bottom.png         # tela de baixo com a marca PRIMODEV
+│   ├── bottom_bubble.png  # balão com o nome do jogo
+│   └── bottom_moving.png  # modo de arrastar ícones
 └── grf/
     ├── icon_*.bmp         # ícones dos consoles (NES, SNES, GBA, MD...)
     ├── box.bmp            # caixa do jogo: cheia e vazia
