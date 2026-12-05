@@ -20,16 +20,18 @@ _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
 │   ├── bottom_bubble.png  # balão com o nome do jogo
 │   └── bottom_moving.png  # modo de arrastar ícones
 ├── battery/               # bateria: níveis 0–4, carregando, modo DS
+├── volume/                # volume: mudo e 1–4 barras
 ├── ui/                    # botões L/R, ativos e apagados
 └── grf/
     ├── icon_*.bmp         # ícones dos consoles (NES, SNES, GBA, MD...)
     ├── box.bmp            # caixa do jogo: cheia e vazia
     ├── folder.bmp         # pasta
+    ├── start_border.bmp   # borda que pulsa em volta do jogo selecionado
     └── icon_settings.bmp  # configurações
 ```
 
-Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (volume,
-borda de seleção, caixas de diálogo) vem do tema branco embutido.
+Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (caixas de
+diálogo, texto START, setas) vem do tema branco embutido.
 
 Regras que os fundos precisam seguir:
 
@@ -38,10 +40,10 @@ Regras que os fundos precisam seguir:
   que continuar magenta: é onde aparece a foto.
 - As cores de texto no `theme.ini` são BGR555 com o bit 15 ligado (preto = `0x8000`).
 
-Regras da bateria e dos botões L/R (`battery/`, `ui/`):
+Regras da bateria, do volume e dos botões L/R (`battery/`, `volume/`, `ui/`):
 
 - PNG RGBA. Só pixels 100% opacos são desenhados; o resto mostra o fundo.
-- Bateria 18x11, desenhada em (235,5). Botões 78x20, em (0,172) e (178,172), na
+- Bateria 18x11, desenhada em (235,5). Volume 18x12, em (4,5). Botões 78x20, em (0,172) e (178,172), na
   tela de cima. O texto dos botões é desenhado pelo menu, com as cores
   `FontPaletteOverlay` (ativo) e `FontPaletteDisabled` (apagado) do `theme.ini`.
 
@@ -51,6 +53,10 @@ Regras dos ícones e sprites (`grf/`):
 - A cor de índice 0 da paleta é transparente (aqui, magenta).
 - Cada sprite tem o mesmo tamanho do original; os de vários quadros são empilhados
   na vertical (ex.: `icon_gb.bmp` tem 32x64: GB em cima, GBC embaixo).
+- `start_border.bmp` (32x256) tem 3 quadros de 32x80: cada um é a metade esquerda da
+  borda, que o menu espelha para a direita e alterna (0-1-2-1-0) para pulsar. A faixa
+  preta embaixo é onde o menu escreve START. `StartBorderUserPalette = 0` no
+  `theme.ini` impede que a cor do perfil do DSi mude a borda.
 
 ## Gerar de novo
 
@@ -58,7 +64,7 @@ Regras dos ícones e sprites (`grf/`):
 pip install pillow
 python3 primo-theme/tools/generate_theme.py   # fundos
 python3 primo-theme/tools/generate_icons.py   # ícones e sprites
-python3 primo-theme/tools/generate_ui.py      # bateria e botões L/R
+python3 primo-theme/tools/generate_ui.py      # bateria, volume e botões L/R
 ```
 
 `generate_theme.py` aceita `--out` para outra pasta e `--font` para outra fonte do
