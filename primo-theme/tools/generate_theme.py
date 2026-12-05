@@ -91,11 +91,7 @@ def top():
     x0, y0, x1, y1 = PHOTO
     brutal_box(d, (x0 - 3, y0 - 3, x1 + 3, y1 + 3), MAGENTA, shadow=PINK, border=3)
     d.rectangle(PHOTO, fill=MAGENTA)
-    # corner stickers
-    d.rectangle((4, BAR_Y + 4, 16, BAR_Y + 16), fill=BLACK)
-    d.rectangle((5, BAR_Y + 5, 15, BAR_Y + 15), fill=GREEN)
-    d.rectangle((W - 17, BAR_Y + 4, W - 5, BAR_Y + 16), fill=BLACK)
-    d.rectangle((W - 16, BAR_Y + 5, W - 6, BAR_Y + 15), fill=YELLOW)
+    # the L/R shoulder buttons (ui/*shoulder.png) cover both bottom corners
     return img
 
 
