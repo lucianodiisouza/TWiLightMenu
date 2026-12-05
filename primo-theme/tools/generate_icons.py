@@ -166,7 +166,7 @@ def folder():
     return img
 
 
-def gear(img, cx, cy, r_out, r_in, teeth, fill):
+def gear(img, cx, cy, r_out, r_in, teeth, fill, hub=(5, 3)):
     pts = []
     for i in range(teeth * 4):
         a = 2 * math.pi * i / (teeth * 4)
@@ -178,8 +178,9 @@ def gear(img, cx, cy, r_out, r_in, teeth, fill):
     # shrink the same shape by 2px for an even outline all around
     img.paste(fill, mask=mask.filter(ImageFilter.MinFilter(5)))
     d = ImageDraw.Draw(img)
-    d.ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=BLACK)
-    d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=WHITE)
+    ho, hi = hub
+    d.ellipse((cx - ho, cy - ho, cx + ho, cy + ho), fill=BLACK)
+    d.ellipse((cx - hi, cy - hi, cx + hi, cy + hi), fill=WHITE)
 
 
 def settings():
@@ -330,6 +331,86 @@ def wireless_icons():
     return stack(frames)
 
 
+# --- dialog: box, quick menu buttons, storage icons, loading spinner --------
+
+def dialogbox():
+    """Full-screen dialog panel; the menu slides it up from the bottom."""
+    img, d = canvas(256, 192)
+    tile(d, (8, 8, 243, 179), WHITE, border=3, shadow=4)
+    return img
+
+
+# 11x11 pixel gear: a vector gear turns into a blob at this size
+SMALL_GEAR = [
+    "....###....",
+    "..#.###.#..",
+    ".#########.",
+    "..##...##..",
+    "###.....###",
+    "###.....###",
+    "###.....###",
+    "..##...##..",
+    ".#########.",
+    "..#.###.#..",
+    "....###....",
+]
+
+QUICK_TILE = (0, 0, 22, 22)  # + 2px shadow = 25x25 of the 32x32 frame
+
+
+def corner_buttons():
+    """Quick menu entries in 32x32 frames: settings, system menu."""
+    frames = []
+    for kind in ("settings", "home"):
+        img, d = canvas(32, 32)
+        tile(d, QUICK_TILE, PINK if kind == "settings" else YELLOW, shadow=2)
+        if kind == "settings":
+            for y, row in enumerate(SMALL_GEAR):
+                for x, bit in enumerate(row):
+                    if bit == "#":
+                        d.point((6 + x, 6 + y), fill=BLACK)
+        else:
+            d.polygon([(11, 4), (4, 11), (18, 11)], fill=BLACK)  # roof
+            d.rectangle((6, 11, 16, 18), fill=BLACK)
+            d.rectangle((8, 11, 14, 16), fill=WHITE)
+            d.rectangle((10, 13, 12, 18), fill=BLACK)           # door
+        frames.append(img)
+    return stack(frames)
+
+
+SMALL_CARTS = [("DS", YELLOW), ("DS", GRAY), ("SD", GREEN), ("GBA", PINK),
+               ("?", YELLOW), ("PIC", PINK), ("DL", GREEN), ("WEB", WHITE)]
+
+
+def small_carts():
+    """Storage/app icons in the quick menu, in 32x32 frames.
+
+    0 Slot-1 card, 1 no card, 2 SD card, 3 GBA mode, 4 manual,
+    5 PictoChat, 6 DS Download Play, 7 Internet browser.
+    """
+    frames = []
+    for label, fill in SMALL_CARTS:
+        img, d = canvas(32, 32)
+        tile(d, QUICK_TILE, fill, shadow=2)
+        pixel_text(d, label, (3, 3, 19, 19))  # 1px gap inside the border
+        frames.append(img)
+    return stack(frames)
+
+
+def progress():
+    """Loading spinner, 8 frames of 16x16: one square lit, one trailing."""
+    frames = []
+    # 3x3 squares on a ring, clockwise from the right (top-left corners)
+    spots = [(13, 7), (11, 11), (7, 13), (3, 11), (1, 7), (3, 3), (7, 1), (11, 3)]
+    for f in range(8):
+        img, d = canvas(16, 16)
+        for k, (x, y) in enumerate(spots):
+            fill = BLACK if k == f else PINK if k == (f - 1) % 8 else DARK_GRAY
+            d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=fill)
+        frames.append(img)
+    return stack(frames)
+
+
 def build():
     sprites = {name: stack([console_frame(l, f) for l, f in frames])
                for name, frames in CONSOLE_ICONS.items()}
@@ -345,6 +426,10 @@ def build():
     sprites["moving_arrow"] = moving_arrow()
     sprites["launch_dot"] = launch_dot()
     sprites["wirelessicons"] = wireless_icons()
+    sprites["dialogbox"] = dialogbox()
+    sprites["cornerbutton"] = corner_buttons()
+    sprites["small_cart"] = small_carts()
+    sprites["progress"] = progress()
     return sprites
 
 
