@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the PRIMODEV battery icons and L/R shoulder buttons.
+"""Generate the PRIMODEV battery, volume icons and L/R shoulder buttons.
 
 Both are drawn on the top screen pixel by pixel from RGBA PNGs: only fully
 opaque pixels are drawn, everything else shows the background. The shoulder
@@ -31,6 +31,7 @@ RED = (255, 0, 0, 255)
 
 SHOULDER_W, SHOULDER_H = 78, 20
 BATTERY_W, BATTERY_H = 18, 11
+VOLUME_W, VOLUME_H = 18, 12
 
 
 def glyph(d, ch, x, y, fill):
@@ -86,6 +87,27 @@ def battery(level=None, fill=GREEN, bolt=False, solid=None):
     return img
 
 
+def volume(level):
+    """18x12 speaker with 0-4 bars; level 0 is muted (red cross)."""
+    img = Image.new("RGBA", (VOLUME_W, VOLUME_H), CLEAR)
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 4, 2, 7), fill=BLACK)
+    for i, x in enumerate(range(3, 7)):  # cone widens to the right
+        d.rectangle((x, 3 - i, x, 8 + i), fill=BLACK)
+    if level == 0:
+        for i in range(8):  # 2px-thick X over rows 2-9
+            d.point((9 + i, 2 + i), fill=RED)
+            d.point((10 + i, 2 + i), fill=RED)
+            d.point((16 - i, 2 + i), fill=RED)
+            d.point((17 - i, 2 + i), fill=RED)
+        return img
+    for i in range(level):
+        h = 2 + i * 2  # bars grow: 2, 4, 6, 8 px, centered on the speaker
+        x = 9 + i * 2
+        d.rectangle((x, 6 - h // 2, x, 5 + h // 2 + (h % 2)), fill=BLACK)
+    return img
+
+
 def build():
     ui = {}
     for side in "LR":
@@ -102,6 +124,8 @@ def build():
     ui["battery/batteryfull"] = battery(4, GREEN)
     ui["battery/batteryfullDS"] = battery(4, GREEN)
     ui["battery/batterylow"] = battery(1, RED)
+    for n in range(5):
+        ui["volume/volume%d" % n] = volume(n)
     return ui
 
 
