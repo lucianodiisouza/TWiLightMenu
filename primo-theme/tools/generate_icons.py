@@ -412,6 +412,39 @@ def progress():
     return stack(frames)
 
 
+# --- START label on the selection border's black band ----------------------
+
+# One 64x16 frame per DS language: JP, EN, FR, DE, IT, ES, ZH, KO.
+# None = reuse the stock theme's glyphs (the pixel font has no CJK).
+START_TEXT = [None, "START", "OK", "START", "AVVIA", "INICIO", None, None]
+STOCK_START_TEXT = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "romsel_dsimenutheme",
+    "resources", "dsimenu_theme_examples", "dsi", "white", "grit", "start_text.png")
+
+
+def start_text():
+    stock = Image.open(STOCK_START_TEXT)
+    frames = []
+    for k, label in enumerate(START_TEXT):
+        img, d = canvas(64, 16)
+        if label:
+            # 1x glyphs stretched to double height: one size for every
+            # language, condensed enough to leave air inside the band
+            line, ld = canvas(64, GLYPH_H)
+            pixel_text(ld, label, (0, 0, 63, GLYPH_H - 1), fill=WHITE)
+            img.paste(line.resize((64, GLYPH_H * 2), Image.NEAREST), (0, 1))
+        else:
+            src = stock.crop((0, k * 16, 64, k * 16 + 16))
+            rgb = src.convert("RGB")
+            for y in range(16):
+                for x in range(64):
+                    r, g, b = rgb.getpixel((x, y))
+                    if src.getpixel((x, y)) != 0 and r + g + b > 384:
+                        img.putpixel((x, y), WHITE)
+        frames.append(img)
+    return stack(frames)
+
+
 def build():
     sprites = {name: stack([console_frame(l, f) for l, f in frames])
                for name, frames in CONSOLE_ICONS.items()}
@@ -431,6 +464,7 @@ def build():
     sprites["cornerbutton"] = corner_buttons()
     sprites["small_cart"] = small_carts()
     sprites["progress"] = progress()
+    sprites["start_text"] = start_text()
     return sprites
 
 
