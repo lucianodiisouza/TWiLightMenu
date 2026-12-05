@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Generate the PRIMODEV DSi-menu theme sprites (icons, box, folder, settings).
+
+Sprites are 16-colour textures on the DS, so they are drawn with hard pixel
+edges in a fixed 16-colour palette and written as 4-bit BMPs into the theme's
+`grf/` folder. Index 0 (magenta) is transparent.
+
+Usage:
+    python3 generate_icons.py [--out DIR] [--preview PNG]
+
+Requires Pillow.
+"""
+
+import argparse
+import math
+import os
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from bmp4 import image_to_indices, write_bmp4
+
+MAGENTA = (255, 0, 255)
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+CREAM = (244, 244, 240)
+PINK = (255, 144, 232)
+YELLOW = (255, 201, 0)
+GREEN = (35, 160, 148)
+GRAY = (229, 229, 224)
+DARK_GRAY = (150, 150, 142)
+RED = (255, 0, 0)
+
+PALETTE = [MAGENTA, BLACK, WHITE, CREAM, PINK, YELLOW, GREEN, GRAY, DARK_GRAY, RED]
+
+# 5x7 pixel font for the labels: vector fonts fall apart at 6-7 px without
+# antialiasing, so the glyphs are drawn by hand.
+GLYPHS = {
+    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+    "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    "D": ["###..", "#..#.", "#...#", "#...#", "#...#", "#..#.", "###.."],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
+    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
+    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+    "?": [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
+}
+GLYPH_W, GLYPH_H = 5, 7
+
+# name -> list of (label, fill) frames, each frame 32x32
+CONSOLE_ICONS = {
+    "icon_a26": [("2600", RED)],
+    "icon_col": [("COL", YELLOW)],
+    "icon_cpc": [("CPC", GREEN)],
+    "icon_gb": [("GB", GRAY), ("GBC", PINK)],
+    "icon_gba": [("GBA", PINK), ("GBA", YELLOW)],
+    "icon_gbamode": [("GBA", YELLOW)],
+    "icon_gg": [("GG", GREEN)],
+    "icon_hb": [("HB", YELLOW)],
+    "icon_img": [("IMG", WHITE)],
+    "icon_int": [("INT", GRAY)],
+    "icon_m5": [("M5", PINK)],
+    "icon_md": [("MD", RED)],
+    "icon_mini": [("MINI", GREEN)],
+    "icon_msx": [("MSX", YELLOW)],
+    "icon_nes": [("NES", RED)],
+    "icon_ngp": [("NGP", GRAY)],
+    "icon_pce": [("PCE", PINK)],
+    "icon_plg": [("PLG", GREEN)],
+    "icon_sg": [("SG", GRAY)],
+    "icon_sms": [("SMS", RED)],
+    "icon_snes": [("SNES", PINK)],
+    "icon_vid": [("VID", WHITE)],
+    "icon_ws": [("WS", YELLOW)],
+    "icon_manual": [("?", YELLOW)],
+    "icon_unk": [("?", GRAY)],
+}
+
+
+def canvas(w, h):
+    img = Image.new("RGB", (w, h), MAGENTA)
+    d = ImageDraw.Draw(img)
+    return img, d
+
+
+def tile(d, box, fill, border=2, shadow=3, shadow_fill=BLACK):
+    x0, y0, x1, y1 = box
+    if shadow:
+        d.rectangle((x0 + shadow, y0 + shadow, x1 + shadow, y1 + shadow), fill=shadow_fill)
+    d.rectangle(box, fill=BLACK)
+    d.rectangle((x0 + border, y0 + border, x1 - border, y1 - border), fill=fill)
+
+
+def pixel_text(d, text, box, fill=BLACK):
+    """Draw text centered in box with the 5x7 font, at the largest scale that fits."""
+    x0, y0, x1, y1 = box
+    bw, bh = x1 - x0 + 1, y1 - y0 + 1
+    for scale in (3, 2, 1):
+        tw = (len(text) * GLYPH_W + (len(text) - 1)) * scale
+        th = GLYPH_H * scale
+        if tw <= bw and th <= bh:
+            break
+    else:
+        raise ValueError("label %r does not fit in %dx%d" % (text, bw, bh))
+    x = x0 + (bw - tw) // 2
+    y = y0 + (bh - th) // 2
+    for ch in text:
+        for gy, row in enumerate(GLYPHS[ch]):
+            for gx, bit in enumerate(row):
+                if bit == "#":
+                    px, py = x + gx * scale, y + gy * scale
+                    d.rectangle((px, py, px + scale - 1, py + scale - 1), fill=fill)
+        x += (GLYPH_W + 1) * scale
+
+
+def console_frame(label, fill):
+    img, d = canvas(32, 32)
+    tile(d, (0, 0, 28, 28), fill)  # 2px border + 3px shadow fills 32x32
+    pixel_text(d, label, (3, 3, 25, 25))  # 1px gap inside the border
+    return img
+
+
+def stack(frames):
+    w = frames[0].width
+    out = Image.new("RGB", (w, sum(f.height for f in frames)), MAGENTA)
+    y = 0
+    for f in frames:
+        out.paste(f, (0, y))
+        y += f.height
+    return out
+
+
+def box():
+    full, d = canvas(64, 64)
+    tile(d, (4, 4, 56, 56), WHITE, border=3, shadow=4)
+    empty, d = canvas(64, 64)
+    tile(d, (4, 4, 56, 56), GRAY, border=2, shadow=0)
+    for i in range(8, 54, 6):  # dashed inner line marks an empty slot
+        d.rectangle((i, 8, i + 2, 8), fill=DARK_GRAY)
+        d.rectangle((i, 52, i + 2, 52), fill=DARK_GRAY)
+    return stack([full, empty])
+
+
+def folder():
+    img, d = canvas(64, 64)
+    # tab, then body, both with the same hard shadow
+    d.rectangle((12, 14, 32, 22), fill=BLACK)
+    d.rectangle((14, 16, 30, 22), fill=YELLOW)
+    tile(d, (6, 20, 55, 54), YELLOW, border=3, shadow=4)
+    d.rectangle((9, 26, 52, 27), fill=BLACK)  # opening of the folder
+    return img
+
+
+def gear(img, cx, cy, r_out, r_in, teeth, fill):
+    pts = []
+    for i in range(teeth * 4):
+        a = 2 * math.pi * i / (teeth * 4)
+        r = r_out if (i % 4) in (0, 1) else r_in
+        pts.append((round(cx + r * math.cos(a)), round(cy + r * math.sin(a))))
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    img.paste(BLACK, mask=mask)
+    # shrink the same shape by 2px for an even outline all around
+    img.paste(fill, mask=mask.filter(ImageFilter.MinFilter(5)))
+    d = ImageDraw.Draw(img)
+    d.ellipse((cx - 5, cy - 5, cx + 5, cy + 5), fill=BLACK)
+    d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=WHITE)
+
+
+def settings():
+    frames = []
+    for bg in (CREAM, PINK):
+        img, d = canvas(64, 64)
+        tile(d, (4, 4, 56, 56), bg, border=3, shadow=4)
+        gear(img, 30, 30, 18, 13, 8, YELLOW if bg == PINK else WHITE)
+        frames.append(img)
+    return stack(frames)
+
+
+def build():
+    sprites = {name: stack([console_frame(l, f) for l, f in frames])
+               for name, frames in CONSOLE_ICONS.items()}
+    sprites["box"] = box()
+    sprites["folder"] = folder()
+    sprites["icon_settings"] = settings()
+    return sprites
+
+
+def preview(sprites, path, scale=3):
+    names = sorted(sprites)
+    w = sum(sprites[n].width + 6 for n in names)
+    h = max(sprites[n].height for n in names)
+    sheet = Image.new("RGB", (w, h), (90, 90, 90))
+    x = 0
+    for n in names:
+        im = sprites[n].copy()
+        px = im.load()
+        for yy in range(im.height):
+            for xx in range(im.width):
+                if px[xx, yy] == MAGENTA:
+                    px[xx, yy] = CREAM  # how it looks on the theme background
+        sheet.paste(im, (x, 0))
+        x += im.width + 6
+    sheet.resize((w * scale, h * scale), Image.NEAREST).save(path)
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    default_out = os.path.join(
+        here, "..", "_nds", "TWiLightMenu", "dsimenu", "themes", "PRIMODEV", "grf")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", default=default_out, help="grf folder to write")
+    ap.add_argument("--preview", help="also save a scaled contact sheet PNG here")
+    args = ap.parse_args()
+
+    os.makedirs(args.out, exist_ok=True)
+    sprites = build()
+    for name, img in sorted(sprites.items()):
+        path = os.path.join(args.out, name + ".bmp")
+        write_bmp4(path, img.width, img.height, image_to_indices(img, PALETTE), PALETTE)
+        print("wrote", os.path.relpath(path))
+    if args.preview:
+        preview(sprites, args.preview)
+
+
+if __name__ == "__main__":
+    main()
