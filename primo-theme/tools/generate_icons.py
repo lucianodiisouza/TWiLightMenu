@@ -263,6 +263,73 @@ def bips():
     return stack(frames)
 
 
+# --- game row: brackets, bubble tip, move arrow, launch dots, wireless -------
+
+def brace():
+    """Bracket at each end of the game row (mirrored for the right end)."""
+    img, d = canvas(16, 128)
+    d.rectangle((4, 2, 14, 4), fill=PINK)      # hard shadow, offset 2px
+    d.rectangle((4, 2, 6, 80), fill=PINK)
+    d.rectangle((4, 78, 14, 80), fill=PINK)
+    d.rectangle((2, 0, 12, 2), fill=BLACK)
+    d.rectangle((2, 0, 4, 78), fill=BLACK)
+    d.rectangle((2, 76, 12, 78), fill=BLACK)
+    return img
+
+
+def bubble_tip():
+    """Tip under the title bubble: 11x8 used (BubbleTipSpriteW/H)."""
+    img, d = canvas(16, 8)
+    d.polygon([(0, 0), (10, 0), (5, 6)], fill=BLACK)
+    d.polygon([(3, 0), (7, 0), (5, 2)], fill=WHITE)
+    return img
+
+
+def moving_arrow():
+    """Down arrow shown above the slot a game is being moved to."""
+    img, d = canvas(32, 32)
+    for off, fill in ((2, BLACK), (0, None)):
+        stem = (8 + off, 1 + off, 16 + off, 12 + off)
+        head = [(2 + off, 12 + off), (22 + off, 12 + off), (12 + off, 23 + off)]
+        if fill:
+            d.rectangle(stem, fill=fill)
+            d.polygon(head, fill=fill)
+        else:
+            d.rectangle(stem, fill=BLACK)
+            d.polygon(head, fill=BLACK)
+            d.rectangle((10, 3, 14, 13), fill=YELLOW)
+            d.polygon([(6, 14), (18, 14), (12, 20)], fill=YELLOW)
+    return img
+
+
+def launch_dot():
+    """Dots that burst out when a game launches: 6 frames, growing squares."""
+    frames = []
+    for k in range(6):
+        img, d = canvas(16, 16)
+        if k:
+            r = k + 1  # half-size: 4, 6, 8, 10, 12 px squares
+            d.rectangle((8 - r, 8 - r, 7 + r, 7 + r), fill=BLACK)
+            d.rectangle((9 - r, 9 - r, 6 + r, 6 + r), fill=PINK if k % 2 else YELLOW)
+        frames.append(img)
+    return stack(frames)
+
+
+def wireless_icons():
+    """Badge on the selection border for wireless games: local play, Wi-Fi."""
+    frames = []
+    for kind in ("local", "wifi"):
+        img, d = canvas(32, 32)
+        tile(d, (0, 0, 12, 12), YELLOW if kind == "local" else PINK, border=1, shadow=2)
+        if kind == "local":
+            for i, h in enumerate((2, 4, 6)):  # signal bars
+                d.rectangle((3 + i * 3, 9 - h, 4 + i * 3, 9), fill=BLACK)
+        else:
+            pixel_text(d, "W", (2, 2, 10, 10))
+        frames.append(img)
+    return stack(frames)
+
+
 def build():
     sprites = {name: stack([console_frame(l, f) for l, f in frames])
                for name, frames in CONSOLE_ICONS.items()}
@@ -273,6 +340,11 @@ def build():
     sprites["button_arrow"] = button_arrow()
     sprites["scroll_window"] = scroll_window()
     sprites["bips"] = bips()
+    sprites["brace"] = brace()
+    sprites["bubble"] = bubble_tip()
+    sprites["moving_arrow"] = moving_arrow()
+    sprites["launch_dot"] = launch_dot()
+    sprites["wirelessicons"] = wireless_icons()
     return sprites
 
 
