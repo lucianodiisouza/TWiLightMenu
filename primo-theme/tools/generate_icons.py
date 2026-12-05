@@ -192,12 +192,34 @@ def settings():
     return stack(frames)
 
 
+def start_border():
+    """Selection border around the chosen game: 3 animation frames of 32x80.
+
+    The menu draws each frame as the left half of a 64x80 border and mirrors
+    it for the right half, cycling frames 0-1-2-1-0 to make it pulse; here each
+    frame is inset 1px more than the last. The bottom band is solid black so
+    the START label drawn on top (StartTextRenderY) stays readable.
+    """
+    sheet, d = canvas(32, 256)  # rows 240-255 are unused padding
+    for k in range(3):
+        top, inset = k * 80, k
+        x0, y0, y1 = inset, top + inset, top + 79 - inset
+        # 1px black + 2px yellow, open on the right (mirrored half); the box
+        # sprite sits 1px inside, so the border never touches its outline
+        d.rectangle((x0, y0, 31, y1), fill=BLACK)
+        d.rectangle((x0 + 1, y0 + 1, 31, y1 - 1), fill=YELLOW)
+        d.rectangle((x0 + 3, y0 + 3, 31, y1 - 3), fill=MAGENTA)
+        d.rectangle((x0 + 3, y1 - 17, 31, y1 - 3), fill=BLACK)  # START band
+    return sheet
+
+
 def build():
     sprites = {name: stack([console_frame(l, f) for l, f in frames])
                for name, frames in CONSOLE_ICONS.items()}
     sprites["box"] = box()
     sprites["folder"] = folder()
     sprites["icon_settings"] = settings()
+    sprites["start_border"] = start_border()
     return sprites
 
 
