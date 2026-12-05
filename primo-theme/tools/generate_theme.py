@@ -101,7 +101,7 @@ def top():
 
 def bottom(font_path):
     img, d = base()
-    wordmark(d, font_path, "PRIMO", 44, 30)
+    wordmark(d, font_path, "PRIMODEV", 44, 30)
     bottom_bar(d)
     return img
 

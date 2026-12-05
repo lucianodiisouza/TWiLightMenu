@@ -16,7 +16,7 @@ _nds/TWiLightMenu/dsimenu/themes/Primo/
 ├── theme.ini              # posições e cores do texto
 └── background/
     ├── top.png            # tela de cima: faixa amarela + moldura da foto
-    ├── bottom.png         # tela de baixo com a marca PRIMO
+    ├── bottom.png         # tela de baixo com a marca PRIMODEV
     ├── bottom_bubble.png  # balão com o nome do jogo
     └── bottom_moving.png  # modo de arrastar ícones
 ```
