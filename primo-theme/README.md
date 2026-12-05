@@ -27,11 +27,26 @@ _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
     ├── box.bmp            # caixa do jogo: cheia e vazia
     ├── folder.bmp         # pasta
     ├── start_border.bmp   # borda que pulsa em volta do jogo selecionado
-    └── icon_settings.bmp  # configurações
+    ├── start_text.bmp     # START em cada idioma do DS
+    ├── icon_settings.bmp  # configurações
+    ├── button_arrow.bmp   # setas da barra de baixo e contorno da janela de rolagem
+    ├── scroll_window.bmp  # janela de rolagem
+    ├── bips.bmp           # pontinhos de posição: jogo, vazio, configurações
+    ├── brace.bmp          # colchetes nas pontas da fileira
+    ├── bubble.bmp         # ponta do balão
+    ├── moving_arrow.bmp   # seta do modo de arrastar
+    ├── launch_dot.bmp     # pontos da animação ao abrir um jogo
+    ├── wirelessicons.bmp  # selos de jogo sem fio (local e Wi-Fi)
+    ├── dialogbox.bmp      # caixa de diálogo
+    ├── cornerbutton.bmp   # menu rápido: configurações e menu do sistema
+    ├── small_cart.bmp     # menu rápido: cartão, SD, GBA, manual, apps
+    └── progress.bmp       # carregando
 ```
 
-Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (caixas de
-diálogo, texto START, setas) vem do tema branco embutido.
+Nada aqui precisa ser compilado com `grit`. O tema cobre tudo o que o menu estilo DSi
+desenha. As variantes que ele não traz (ícones grandes, foto ligada) usam as imagens
+PRIMODEV comuns; `box_full`, `box_empty`, `cursor` e os fundos `_ds`/`_l`/`_r` só
+existem no tema 3DS.
 
 Regras que os fundos precisam seguir:
 
@@ -57,6 +72,11 @@ Regras dos ícones e sprites (`grf/`):
   borda, que o menu espelha para a direita e alterna (0-1-2-1-0) para pulsar. A faixa
   preta embaixo é onde o menu escreve START. `StartBorderUserPalette = 0` no
   `theme.ini` impede que a cor do perfil do DSi mude a borda.
+- `start_text.bmp` tem 8 quadros de 64x16, um por idioma (JP, EN, FR, DE, IT, ES,
+  ZH, KO). Os latinos usam a fonte de pixel; japonês, chinês e coreano reaproveitam
+  as letras do tema original, pintadas de branco.
+- Os sprites que o menu recolore com a cor do perfil do DSi têm `...UserPalette = 0`
+  no `theme.ini`, para manter as cores da marca.
 
 ## Gerar de novo
 
