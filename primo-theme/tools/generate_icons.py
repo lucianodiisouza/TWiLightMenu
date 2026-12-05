@@ -213,6 +213,56 @@ def start_border():
     return sheet
 
 
+# --- bottom bar (y 171-191): scroll arrows, scroll window, slot dots ---------
+
+def button_arrow():
+    """4 frames of 32x32, drawn at the bottom bar.
+
+    0/1: left scroll button, normal and pressed (mirrored for the right one).
+    2/3: outline of the scroll window, normal and touched, drawn on top of
+         scroll_window and the slot dots.
+    """
+    frames = []
+    for pressed in (False, True):
+        img, d = canvas(32, 32)
+        off = 2 if pressed else 0  # pressed: slides into its own shadow
+        tile(d, (off, off, 16 + off, 18 + off), YELLOW if pressed else WHITE,
+             border=2, shadow=0 if pressed else 2)
+        cx, cy = 7 + off, 9 + off
+        d.polygon([(cx - 2, cy), (cx + 2, cy - 4), (cx + 2, cy + 4)], fill=BLACK)
+        frames.append(img)
+    for touched in (False, True):
+        img, d = canvas(32, 32)
+        d.rectangle((0, 0, 28, 20), fill=BLACK)
+        inner = 3 if touched else 2
+        d.rectangle((inner, inner, 28 - inner, 20 - inner), fill=MAGENTA)
+        if touched:
+            d.rectangle((2, 2, 26, 2), fill=PINK)
+            d.rectangle((2, 18, 26, 18), fill=PINK)
+        frames.append(img)
+    return stack(frames)
+
+
+def scroll_window():
+    """Fill of the scroll window: which part of the game row is on screen."""
+    img, d = canvas(32, 32)
+    d.rectangle((2, 2, 26, 18), fill=YELLOW)
+    return img
+
+
+def bips():
+    """Slot dots on the bottom bar, 8x8 each: game, empty slot, settings."""
+    frames = []
+    for kind in ("game", "empty", "settings", "game"):
+        img, d = canvas(8, 8)
+        if kind == "empty":
+            d.rectangle((3, 3, 4, 4), fill=DARK_GRAY)
+        else:
+            d.rectangle((2, 2, 5, 5), fill=BLACK if kind == "game" else PINK)
+        frames.append(img)
+    return stack(frames)
+
+
 def build():
     sprites = {name: stack([console_frame(l, f) for l, f in frames])
                for name, frames in CONSOLE_ICONS.items()}
@@ -220,6 +270,9 @@ def build():
     sprites["folder"] = folder()
     sprites["icon_settings"] = settings()
     sprites["start_border"] = start_border()
+    sprites["button_arrow"] = button_arrow()
+    sprites["scroll_window"] = scroll_window()
+    sprites["bips"] = bips()
     return sprites
 
 
