@@ -19,6 +19,8 @@ _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
 │   ├── bottom.png         # tela de baixo com a marca PRIMODEV
 │   ├── bottom_bubble.png  # balão com o nome do jogo
 │   └── bottom_moving.png  # modo de arrastar ícones
+├── battery/               # bateria: níveis 0–4, carregando, modo DS
+├── ui/                    # botões L/R, ativos e apagados
 └── grf/
     ├── icon_*.bmp         # ícones dos consoles (NES, SNES, GBA, MD...)
     ├── box.bmp            # caixa do jogo: cheia e vazia
@@ -26,8 +28,8 @@ _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
     └── icon_settings.bmp  # configurações
 ```
 
-Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (bateria,
-volume, botões L/R, borda de seleção, caixas de diálogo) vem do tema branco embutido.
+Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (volume,
+borda de seleção, caixas de diálogo) vem do tema branco embutido.
 
 Regras que os fundos precisam seguir:
 
@@ -35,6 +37,13 @@ Regras que os fundos precisam seguir:
 - Magenta puro `#FF00FF` é transparente. Em `top.png`, a área (24,24)–(231,179) tem
   que continuar magenta: é onde aparece a foto.
 - As cores de texto no `theme.ini` são BGR555 com o bit 15 ligado (preto = `0x8000`).
+
+Regras da bateria e dos botões L/R (`battery/`, `ui/`):
+
+- PNG RGBA. Só pixels 100% opacos são desenhados; o resto mostra o fundo.
+- Bateria 18x11, desenhada em (235,5). Botões 78x20, em (0,172) e (178,172), na
+  tela de cima. O texto dos botões é desenhado pelo menu, com as cores
+  `FontPaletteOverlay` (ativo) e `FontPaletteDisabled` (apagado) do `theme.ini`.
 
 Regras dos ícones e sprites (`grf/`):
 
@@ -49,9 +58,10 @@ Regras dos ícones e sprites (`grf/`):
 pip install pillow
 python3 primo-theme/tools/generate_theme.py   # fundos
 python3 primo-theme/tools/generate_icons.py   # ícones e sprites
+python3 primo-theme/tools/generate_ui.py      # bateria e botões L/R
 ```
 
 `generate_theme.py` aceita `--out` para outra pasta e `--font` para outra fonte do
-logotipo (padrão: Arial Black do macOS). `generate_icons.py` aceita `--out` e
-`--preview arquivo.png` para salvar uma prévia ampliada. Os rótulos dos ícones usam
+logotipo (padrão: Arial Black do macOS). `generate_icons.py` e `generate_ui.py` aceitam
+`--out` e `--preview arquivo.png` para salvar uma prévia ampliada. Os rótulos dos ícones usam
 uma fonte de pixel 5x7 desenhada no próprio script.
