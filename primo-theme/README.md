@@ -19,24 +19,39 @@ _nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
     ├── bottom.png         # tela de baixo com a marca PRIMODEV
     ├── bottom_bubble.png  # balão com o nome do jogo
     └── bottom_moving.png  # modo de arrastar ícones
+└── grf/
+    ├── icon_*.bmp         # ícones dos consoles (NES, SNES, GBA, MD...)
+    ├── box.bmp            # caixa do jogo: cheia e vazia
+    ├── folder.bmp         # pasta
+    └── icon_settings.bmp  # configurações
 ```
 
-O TWiLight carrega PNG direto, sem precisar compilar com `grit`. Tudo o que o tema
-não traz (ícones, caixas, bateria, botões L/R) vem do tema branco embutido.
+Nada aqui precisa ser compilado com `grit`. Tudo o que o tema não traz (bateria,
+volume, botões L/R, borda de seleção, caixas de diálogo) vem do tema branco embutido.
 
-Regras que as imagens precisam seguir:
+Regras que os fundos precisam seguir:
 
 - 256x192, RGB, sem transparência (pixels com alpha diferente de 255 são descartados).
 - Magenta puro `#FF00FF` é transparente. Em `top.png`, a área (24,24)–(231,179) tem
   que continuar magenta: é onde aparece a foto.
 - As cores de texto no `theme.ini` são BGR555 com o bit 15 ligado (preto = `0x8000`).
 
+Regras dos ícones e sprites (`grf/`):
+
+- BMP de 4 bits (16 cores), sem compressão, largura múltipla de 8.
+- A cor de índice 0 da paleta é transparente (aqui, magenta).
+- Cada sprite tem o mesmo tamanho do original; os de vários quadros são empilhados
+  na vertical (ex.: `icon_gb.bmp` tem 32x64: GB em cima, GBC embaixo).
+
 ## Gerar de novo
 
 ```bash
 pip install pillow
-python3 primo-theme/tools/generate_theme.py
+python3 primo-theme/tools/generate_theme.py   # fundos
+python3 primo-theme/tools/generate_icons.py   # ícones e sprites
 ```
 
-Opções: `--out` para outra pasta e `--font` para outra fonte do logotipo (padrão:
-Arial Black do macOS).
+`generate_theme.py` aceita `--out` para outra pasta e `--font` para outra fonte do
+logotipo (padrão: Arial Black do macOS). `generate_icons.py` aceita `--out` e
+`--preview arquivo.png` para salvar uma prévia ampliada. Os rótulos dos ícones usam
+uma fonte de pixel 5x7 desenhada no próprio script.
