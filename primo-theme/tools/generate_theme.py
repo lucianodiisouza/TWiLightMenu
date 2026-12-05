@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the Primo DSi-menu theme backgrounds for TWiLight Menu++.
+"""Generate the PRIMODEV DSi-menu theme backgrounds for TWiLight Menu++.
 
-Draws the neo-brutalist Primo look (cream background, thick black borders,
+Draws the neo-brutalist PRIMODEV look (cream background, thick black borders,
 hard offset shadows, pink/yellow accents) as 256x192 PNGs. TWiLight Menu++
 loads PNG theme assets directly, and every asset the theme omits falls back
 to the built-in white DSi theme.
@@ -132,7 +132,7 @@ def bottom_moving():
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     default_out = os.path.join(
-        here, "..", "_nds", "TWiLightMenu", "dsimenu", "themes", "Primo")
+        here, "..", "_nds", "TWiLightMenu", "dsimenu", "themes", "PRIMODEV")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=default_out, help="theme folder to write")
     ap.add_argument("--font", default=DEFAULT_FONT, help="bold TTF for the wordmark")

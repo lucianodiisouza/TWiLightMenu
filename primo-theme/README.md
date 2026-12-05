@@ -1,4 +1,4 @@
-# Tema Primo para o TWiLight Menu++
+# Tema PRIMODEV para o TWiLight Menu++
 
 Tema neo-brutalista para o menu estilo DSi do TWiLight Menu++, com a paleta do
 [primo-brutality](https://github.com/lucianodiisouza/primo-brutality): fundo creme,
@@ -7,12 +7,12 @@ bordas pretas grossas, sombras duras e destaques em rosa e amarelo.
 ## Instalar no cartão SD
 
 1. Copie a pasta `_nds` daqui para a raiz do cartão (ela se mistura com a `_nds` que já existe).
-2. No DSi, abra o TWiLight Menu++ → **Configurações** → **Tema**: escolha **DSi** e, no tema do DSi, escolha **Primo**.
+2. No DSi, abra o TWiLight Menu++ → **Configurações** → **Tema**: escolha **DSi** e, no tema do DSi, escolha **PRIMODEV**.
 
 ## O que tem no tema
 
 ```
-_nds/TWiLightMenu/dsimenu/themes/Primo/
+_nds/TWiLightMenu/dsimenu/themes/PRIMODEV/
 ├── theme.ini              # posições e cores do texto
 └── background/
     ├── top.png            # tela de cima: faixa amarela + moldura da foto
